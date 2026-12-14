@@ -1,4 +1,5 @@
 """Huawei Fusion Hub - aggregates Huawei Solar / FusionSolar / FusionSolarPlus."""
+
 from __future__ import annotations
 
 import logging

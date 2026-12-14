@@ -1,4 +1,5 @@
 """Button proxies for source momentary actions (opt-in)."""
+
 from __future__ import annotations
 
 from homeassistant.components.button import ButtonEntity

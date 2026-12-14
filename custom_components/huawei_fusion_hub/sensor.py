@@ -1,4 +1,5 @@
 """Aggregated sensors exposed by the hub."""
+
 from __future__ import annotations
 
 from homeassistant.components.sensor import (

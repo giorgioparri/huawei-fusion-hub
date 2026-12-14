@@ -1,11 +1,10 @@
 """Unit tests for BatteryRuntimeEstimator (battery runtime estimates)."""
+
 import os
 import sys
 from contextlib import contextmanager
 
-sys.path.insert(
-    0, os.path.join(os.path.dirname(__file__), "..", "custom_components")
-)
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "custom_components"))
 
 from huawei_fusion_hub import derived
 from huawei_fusion_hub.const import SOURCE_FUSION_SOLAR_PLUS, SOURCE_HUAWEI_SOLAR
@@ -248,6 +247,7 @@ def test_missing_soc_resets_the_buffer():
 
 if __name__ == "__main__":
     import traceback
+
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     failed = 0
     for t in tests:

@@ -4,6 +4,7 @@ Backend-generated persistent notifications cannot use the frontend
 translation system, so we pick the language from hass.config.language
 with English fallback.
 """
+
 from __future__ import annotations
 
 TEXTS: dict[str, dict[str, str]] = {

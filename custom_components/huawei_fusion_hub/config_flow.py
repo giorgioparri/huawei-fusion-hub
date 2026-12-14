@@ -1,4 +1,5 @@
 """Config flow for Huawei Fusion Hub."""
+
 from __future__ import annotations
 
 from typing import Any
@@ -37,22 +38,26 @@ from .const import (
 )
 
 
-def _derived_schema(
-    enabled: bool, reserve: float, capacity: float
-) -> vol.Schema:
+def _derived_schema(enabled: bool, reserve: float, capacity: float) -> vol.Schema:
     """Shared schema for the derived-sensors step of both flows."""
     return vol.Schema(
         {
             vol.Required(CONF_DERIVED_SENSORS, default=enabled): BooleanSelector(),
             vol.Required(CONF_RESERVE_SOC, default=reserve): NumberSelector(
                 NumberSelectorConfig(
-                    min=0, max=50, step=1, mode=NumberSelectorMode.BOX,
+                    min=0,
+                    max=50,
+                    step=1,
+                    mode=NumberSelectorMode.BOX,
                     unit_of_measurement="%",
                 )
             ),
             vol.Required(CONF_BATTERY_CAPACITY, default=capacity): NumberSelector(
                 NumberSelectorConfig(
-                    min=0, max=100, step=0.1, mode=NumberSelectorMode.BOX,
+                    min=0,
+                    max=100,
+                    step=0.1,
+                    mode=NumberSelectorMode.BOX,
                     unit_of_measurement="kWh",
                 )
             ),
@@ -63,9 +68,7 @@ def _derived_schema(
 def _installed_sources(hass) -> list[str]:
     """Sources that have at least one loaded config entry."""
     return [
-        source
-        for source in ALL_SOURCES
-        if hass.config_entries.async_entries(source)
+        source for source in ALL_SOURCES if hass.config_entries.async_entries(source)
     ]
 
 
@@ -83,9 +86,7 @@ class HuaweiFusionHubConfigFlow(ConfigFlow, domain=DOMAIN):
         self._priority: list[str] = []
         self._controls: bool = DEFAULT_AGGREGATE_CONTROLS
 
-    async def async_step_user(
-        self, user_input: dict[str, Any] | None = None
-    ) -> Any:
+    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> Any:
         await self.async_set_unique_id(DOMAIN)
         self._abort_if_unique_id_configured()
 
@@ -163,9 +164,7 @@ class HuaweiFusionHubConfigFlow(ConfigFlow, domain=DOMAIN):
             ),
         )
 
-    async def async_step_derived(
-        self, user_input: dict[str, Any] | None = None
-    ) -> Any:
+    async def async_step_derived(self, user_input: dict[str, Any] | None = None) -> Any:
         if user_input is not None:
             return self.async_create_entry(
                 title="Huawei Fusion Hub",
@@ -208,9 +207,7 @@ class HubOptionsFlow(OptionsFlow):
     def _current(self, key: str, default: Any) -> Any:
         return self._entry.options.get(key, self._entry.data.get(key, default))
 
-    async def async_step_init(
-        self, user_input: dict[str, Any] | None = None
-    ) -> Any:
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> Any:
         # Current state
         current_sources: list[str] = self._entry.options.get(
             CONF_SOURCES, self._entry.data.get(CONF_SOURCES, [])
@@ -260,7 +257,9 @@ class HubOptionsFlow(OptionsFlow):
                         mode=SelectSelectorMode.LIST,
                     )
                 ),
-                vol.Required(CONF_NOTIFY_ON_DISCONNECT, default=notify): BooleanSelector(),
+                vol.Required(
+                    CONF_NOTIFY_ON_DISCONNECT, default=notify
+                ): BooleanSelector(),
             }
         )
 
@@ -316,9 +315,7 @@ class HubOptionsFlow(OptionsFlow):
             ),
         )
 
-    async def async_step_derived(
-        self, user_input: dict[str, Any] | None = None
-    ) -> Any:
+    async def async_step_derived(self, user_input: dict[str, Any] | None = None) -> Any:
         if user_input is not None:
             data = {
                 CONF_SOURCES: self._sources,

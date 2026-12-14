@@ -1,11 +1,10 @@
 """Unit tests for HubCoordinator._normalize (unit conversion)."""
+
 import os
 import sys
 from types import SimpleNamespace
 
-sys.path.insert(
-    0, os.path.join(os.path.dirname(__file__), "..", "custom_components")
-)
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "custom_components"))
 
 from huawei_fusion_hub.coordinator import HubCoordinator
 
@@ -51,6 +50,7 @@ def test_kwh_to_wh_conversion():
 
 if __name__ == "__main__":
     import traceback
+
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     failed = 0
     for t in tests:

@@ -11,14 +11,13 @@ Two issues are raised, not one: a key with no working source is a problem, a
 dead fallback lane is not. Each carries its own entity list, so each is one
 click to fix and the optional one can simply be ignored.
 """
+
 import logging
 import os
 import sys
 from types import SimpleNamespace
 
-sys.path.insert(
-    0, os.path.join(os.path.dirname(__file__), "..", "custom_components")
-)
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "custom_components"))
 
 import huawei_fusion_hub.coordinator as coordinator_module
 import huawei_fusion_hub.repairs as repairs_module
@@ -140,7 +139,9 @@ def test_entities_disabled_by_the_user_are_not_reported():
 
     report = disabled_candidate_report(candidates, disabled_by)
 
-    assert report == {"battery_soc": {SOURCE_FUSION_SOLAR_PLUS: "sensor.fsp_state_of_charge"}}
+    assert report == {
+        "battery_soc": {SOURCE_FUSION_SOLAR_PLUS: "sensor.fsp_state_of_charge"}
+    }
 
 
 def test_critical_means_every_source_of_that_key_is_disabled():
@@ -170,7 +171,9 @@ def test_critical_means_every_source_of_that_key_is_disabled():
 def test_control_proxies_are_never_critical():
     candidates = {"battery_soc": {SOURCE_HUAWEI_SOLAR: "sensor.emma_state_of_capacity"}}
     # a key that is not a sensor candidate at all (a control proxy) must not count
-    assert critical_disabled_candidates(candidates, {"inverter_on_off": {"x": "y"}}) == {}
+    assert (
+        critical_disabled_candidates(candidates, {"inverter_on_off": {"x": "y"}}) == {}
+    )
 
 
 def test_real_emma_install_reports_the_four_disabled_mapping_entities():
@@ -379,9 +382,7 @@ def test_ignore_ignores_the_issue_and_enables_nothing():
 
 
 def test_confirm_enables_the_disabled_entities_only():
-    entities = _FakeEntityRegistry(
-        {"sensor.a": DISABLER_INTEGRATION, "sensor.b": None}
-    )
+    entities = _FakeEntityRegistry({"sensor.a": DISABLER_INTEGRATION, "sensor.b": None})
     result = _run_step("confirm", er_fake=entities)
     assert result["type"] == "create_entry"
     assert entities.enabled == ["sensor.a"]

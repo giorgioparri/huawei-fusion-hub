@@ -7,6 +7,7 @@ Pattern syntax and matching rules are documented in coordinator._match:
 unique_id primary layer ("Model:pattern" restricts to a device model),
 object_id fallback layer for older source versions.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -71,6 +72,7 @@ class HubSensorDef:
 
 
 # kind -> (device_class, state_class, unit)
+# fmt: off
 _KINDS = {
     "power": (SensorDeviceClass.POWER, SensorStateClass.MEASUREMENT, UnitOfPower.WATT),
     "energy": (SensorDeviceClass.ENERGY, SensorStateClass.TOTAL_INCREASING, UnitOfEnergy.KILO_WATT_HOUR),
@@ -93,9 +95,12 @@ _KINDS = {
     "minutes": (SensorDeviceClass.DURATION, SensorStateClass.MEASUREMENT, UnitOfTime.MINUTES),
     "text": (None, None, None),
 }
+# fmt: on
 
 
-def _def(key, name, device, kind, hs=None, fsp=None, fs=None, icon=None, diagnostic=False):
+def _def(
+    key, name, device, kind, hs=None, fsp=None, fs=None, icon=None, diagnostic=False
+):
     device_class, state_class, unit = _KINDS[kind]
     matchers: dict[str, list[str]] = {}
     if hs:
@@ -105,14 +110,21 @@ def _def(key, name, device, kind, hs=None, fsp=None, fs=None, icon=None, diagnos
     if fs:
         matchers[FS] = [fs] if isinstance(fs, str) else list(fs)
     return HubSensorDef(
-        key=key, name=name, device=device, device_class=device_class,
-        state_class=state_class, unit=unit, icon=icon, matchers=matchers,
+        key=key,
+        name=name,
+        device=device,
+        device_class=device_class,
+        state_class=state_class,
+        unit=unit,
+        icon=icon,
+        matchers=matchers,
         fallbacks=_FALLBACKS.get(key, {}),
         category=EntityCategory.DIAGNOSTIC if diagnostic else None,
     )
 
 
 # object_id fallbacks for older source versions (v0.2 verified set)
+# fmt: off
 _FALLBACKS: dict[str, dict[str, list[str]]] = {
     "pv_active_power": {HS: ["inverter_active_power"], FSP: ["current_active_power"]},
     "pv_input_power": {HS: ["inverter_input_power"], FSP: ["flow_solar_power"]},
@@ -174,6 +186,7 @@ _FALLBACKS: dict[str, dict[str, list[str]]] = {
     "flow_load_power": {FSP: ["flow_load_power"]},
     "flow_grid_power": {FSP: ["flow_grid_power"]},
 }
+# fmt: on
 
 
 def _build() -> list[HubSensorDef]:
@@ -182,6 +195,7 @@ def _build() -> list[HubSensorDef]:
     DI, DM, DB, DP = DEVICE_INVERTER, DEVICE_METER, DEVICE_BATTERY, DEVICE_PLANT
     DE = DEVICE_EMMA
 
+    # fmt: off
     # ---------------- Inverter ----------------
     d(_def("inverter_rated_power", "Rated power", DI, "power",
            hs="rated_power", fsp=f"{INV}:10006", diagnostic=True))
@@ -643,12 +657,14 @@ def _build() -> list[HubSensorDef]:
     d(_def("emma_pv_power_priority", "PV power priority", DE, "text",
            fsp=f"{EMMA}:230700180",
            icon="mdi:solar-power-variant-outline", diagnostic=True))
+    # fmt: on
 
     return defs
 
 
 SENSOR_DEFS: list[HubSensorDef] = _build()
 SENSOR_DEFS_BY_KEY = {d.key: d for d in SENSOR_DEFS}
+
 
 @dataclass(frozen=True)
 class HubControlDef:
@@ -658,6 +674,7 @@ class HubControlDef:
     writable entities. The hub entity mirrors the source state and
     forwards commands to the source entity via service calls.
     """
+
     key: str
     name: str
     device: str
@@ -667,6 +684,7 @@ class HubControlDef:
     icon: str | None = None
 
 
+# fmt: off
 CONTROL_DEFS: list[HubControlDef] = [
     HubControlDef(
         key="inverter_power", name="Inverter", device=DEVICE_INVERTER,
@@ -767,5 +785,6 @@ CONTROL_DEFS: list[HubControlDef] = [
         matchers={HS: ["stop_forcible_charge"]},
     ),
 ]
+# fmt: on
 
 CONTROL_DEFS_BY_KEY = {d.key: d for d in CONTROL_DEFS}

@@ -30,6 +30,7 @@ discharge rate holds until the target. How well that assumption held over
 the window is measured and published as ``power_variation``, and reduced
 to a ``confidence`` label.
 """
+
 from __future__ import annotations
 
 import logging
@@ -327,13 +328,9 @@ class BatteryRuntimeEstimator:
         source: str | None,
     ) -> RuntimeEstimate:
         if soc >= 100:
-            return RuntimeEstimate(
-                time_to_full=0.0, method=METHOD_ENERGY, **common
-            )
+            return RuntimeEstimate(time_to_full=0.0, method=METHOD_ENERGY, **common)
 
-        minutes = _energy_minutes(
-            capacity * CAPACITY_FACTOR_CHARGE, 100 - soc, power
-        )
+        minutes = _energy_minutes(capacity * CAPACITY_FACTOR_CHARGE, 100 - soc, power)
         method = METHOD_ENERGY
 
         if soc >= SOC_RATE_THRESHOLD and source == SOURCE_HUAWEI_SOLAR:
@@ -351,9 +348,7 @@ class BatteryRuntimeEstimator:
         self, common: dict, soc: float, power: float, capacity: float
     ) -> RuntimeEstimate:
         if soc <= self.reserve_soc:
-            return RuntimeEstimate(
-                time_to_minimum=0.0, method=METHOD_ENERGY, **common
-            )
+            return RuntimeEstimate(time_to_minimum=0.0, method=METHOD_ENERGY, **common)
 
         value = _publishable(
             _energy_minutes(

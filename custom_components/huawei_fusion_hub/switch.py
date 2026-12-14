@@ -1,4 +1,5 @@
 """Switch proxies for source control entities (opt-in)."""
+
 from __future__ import annotations
 
 from typing import Any

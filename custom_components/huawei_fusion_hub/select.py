@@ -1,4 +1,5 @@
 """Select proxies for source control entities (opt-in)."""
+
 from __future__ import annotations
 
 from homeassistant.components.select import SelectEntity
