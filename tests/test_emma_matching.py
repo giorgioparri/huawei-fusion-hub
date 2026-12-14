@@ -8,13 +8,12 @@ coverage and should be bumped, never lowered, as more EMMA keys are
 mapped (meter phase channels, ESS capacity/energy, backup SOC are
 still open — see the TODO in mapping.py).
 """
+
 import os
 import sys
 from types import SimpleNamespace
 
-sys.path.insert(
-    0, os.path.join(os.path.dirname(__file__), "..", "custom_components")
-)
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "custom_components"))
 
 from huawei_fusion_hub.const import SOURCE_HUAWEI_SOLAR as HS
 from huawei_fusion_hub.coordinator import HubCoordinator
@@ -138,7 +137,8 @@ def test_emma_keys_resolve_to_the_right_entity():
 def test_total_emma_coverage_does_not_regress():
     entities = _entities()
     matched = sum(
-        1 for sensor_def in SENSOR_DEFS_BY_KEY.values()
+        1
+        for sensor_def in SENSOR_DEFS_BY_KEY.values()
         if HubCoordinator._match(sensor_def, HS, entities)
     )
     assert matched >= 18, (
@@ -149,6 +149,7 @@ def test_total_emma_coverage_does_not_regress():
 
 if __name__ == "__main__":
     import traceback
+
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     failed = 0
     for t in tests:

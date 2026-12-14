@@ -36,7 +36,11 @@ EXPECTED_KINDS = {
         SensorStateClass.MEASUREMENT,
         "kWh",
     ),
-    "reactive_energy": (SensorDeviceClass.REACTIVE_ENERGY, SensorStateClass.TOTAL, "varh"),
+    "reactive_energy": (
+        SensorDeviceClass.REACTIVE_ENERGY,
+        SensorStateClass.TOTAL,
+        "varh",
+    ),
     "voltage": (SensorDeviceClass.VOLTAGE, SensorStateClass.MEASUREMENT, "V"),
     "current": (SensorDeviceClass.CURRENT, SensorStateClass.MEASUREMENT, "A"),
     "percent": (None, SensorStateClass.MEASUREMENT, "%"),

@@ -1,4 +1,5 @@
 """Per-source availability binary sensors."""
+
 from __future__ import annotations
 
 from homeassistant.components.binary_sensor import (
@@ -23,8 +24,7 @@ async def async_setup_entry(
 ) -> None:
     coordinator: HubCoordinator = hass.data[DOMAIN][entry.entry_id]
     async_add_entities(
-        SourceAvailabilitySensor(coordinator, source)
-        for source in coordinator.priority
+        SourceAvailabilitySensor(coordinator, source) for source in coordinator.priority
     )
 
 

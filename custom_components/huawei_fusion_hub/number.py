@@ -1,4 +1,5 @@
 """Number proxies for source setpoint entities (opt-in)."""
+
 from __future__ import annotations
 
 from homeassistant.components.number import NumberEntity
@@ -39,7 +40,7 @@ class HubNumberProxy(HubControlProxyBase, NumberEntity):
             return None
         try:
             return float(self.hass.states.get(entity_id).state)
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             return None
 
     @property

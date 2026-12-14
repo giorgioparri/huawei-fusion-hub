@@ -1,4 +1,5 @@
 """Device info for the logical devices the hub groups its entities into."""
+
 from __future__ import annotations
 
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo

@@ -3,6 +3,7 @@
 Standalone, in the same style as test_normalize.py: run with
 `python tests/test_rediscovery.py`.
 """
+
 import sys
 from pathlib import Path
 

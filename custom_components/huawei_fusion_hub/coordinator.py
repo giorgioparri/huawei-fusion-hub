@@ -1,4 +1,5 @@
 """Coordinator: discovers source entities, resolves values by priority."""
+
 from __future__ import annotations
 
 import logging
@@ -72,7 +73,7 @@ def _as_float(resolved) -> float | None:
         return None
     try:
         return float(resolved.value)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return None
 
 
@@ -252,9 +253,7 @@ class HubCoordinator(DataUpdateCoordinator[dict[str, ResolvedValue]]):
                 capacity_override=float(
                     entry.options.get(
                         CONF_BATTERY_CAPACITY,
-                        entry.data.get(
-                            CONF_BATTERY_CAPACITY, DEFAULT_BATTERY_CAPACITY
-                        ),
+                        entry.data.get(CONF_BATTERY_CAPACITY, DEFAULT_BATTERY_CAPACITY),
                     )
                 ),
             )
@@ -370,7 +369,8 @@ class HubCoordinator(DataUpdateCoordinator[dict[str, ResolvedValue]]):
 
         _LOGGER.debug(
             "Discovery result: %d sensors, %d controls",
-            len(self.candidates), len(self.control_candidates),
+            len(self.candidates),
+            len(self.control_candidates),
         )
 
     @staticmethod
@@ -584,9 +584,7 @@ class HubCoordinator(DataUpdateCoordinator[dict[str, ResolvedValue]]):
         if self._store_data.get("summary_shown"):
             return
         per_source = {
-            source: sum(
-                1 for c in self.candidates.values() if source in c
-            )
+            source: sum(1 for c in self.candidates.values() if source in c)
             for source in self.priority
         }
         source_lines = ", ".join(
@@ -701,9 +699,7 @@ class HubCoordinator(DataUpdateCoordinator[dict[str, ResolvedValue]]):
         for k in new_keys:
             changed_sources.update(self.candidates[k])
         for k in gained:
-            changed_sources.update(
-                set(self.candidates[k]) - set(old_candidates[k])
-            )
+            changed_sources.update(set(self.candidates[k]) - set(old_candidates[k]))
         source_names = ", ".join(
             SOURCE_NAMES.get(s, s) for s in sorted(changed_sources)
         )
@@ -724,13 +720,13 @@ class HubCoordinator(DataUpdateCoordinator[dict[str, ResolvedValue]]):
             parts.append(texts["rediscovery_gained"].format(n=len(gained)))
         self._notify(
             f"{DOMAIN}_rediscovery",
-            texts["rediscovery"].format(
-                sources=source_names, parts="; ".join(parts)
-            ),
+            texts["rediscovery"].format(sources=source_names, parts="; ".join(parts)),
         )
         _LOGGER.info(
             "Rediscovery: %d new keys, %d gained fallback (%s)",
-            len(new_keys), len(gained), source_names,
+            len(new_keys),
+            len(gained),
+            source_names,
         )
 
     def _notify(self, notification_id: str, message: str) -> None:
@@ -808,7 +804,7 @@ class HubCoordinator(DataUpdateCoordinator[dict[str, ResolvedValue]]):
         raw = state.state
         try:
             value = float(raw)
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             return raw  # non-numeric passthrough (e.g. status strings)
 
         src_unit = state.attributes.get("unit_of_measurement")
