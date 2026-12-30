@@ -140,6 +140,24 @@
           "issue_ignored": "Segnalazione ignorata."
         }
       }
+    },
+    "stale_hub_entities": {
+      "title": "Entità hub senza sorgente dopo l'aggiornamento",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Rimuovere {count} entità hub senza sorgente?",
+            "description": "Queste {count} entità Huawei Fusion Hub non hanno più un'entità sorgente tra le sorgenti configurate. Succede comunemente dopo l'aggiornamento di FusionSolarPlus a v3, che ha smesso di pubblicare alcuni vecchi campi identificativi di dispositivo e batteria:\n\n{entities}\n\nLe entità restano abilitate ma sempre non disponibili. **Rimuovi le entità** elimina solo queste voci dal registro entità di Huawei Fusion Hub (automazioni, dashboard o storico che le usano vanno aggiornati); **Ignora** nasconde la segnalazione e non cambia nulla.",
+            "menu_options": {
+              "remove": "Rimuovi le entità",
+              "ignore": "Ignora"
+            }
+          }
+        },
+        "abort": {
+          "issue_ignored": "Segnalazione ignorata."
+        }
+      }
     }
   },
   "entity": {

@@ -140,6 +140,24 @@
           "issue_ignored": "Issue ignored."
         }
       }
+    },
+    "stale_hub_entities": {
+      "title": "Hub entities have no source after the upgrade",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Remove {count} Hub entities with no source?",
+            "description": "These {count} Huawei Fusion Hub entities no longer have a source entity from any configured source. This commonly happens after upgrading FusionSolarPlus to v3, which stopped publishing some old device and battery identity fields:\n\n{entities}\n\nThe entities remain enabled but permanently unavailable. **Remove the entities** deletes only these Huawei Fusion Hub entity registry entries (automations, dashboards or history that reference them need updating); **Ignore** hides this issue and changes nothing.",
+            "menu_options": {
+              "remove": "Remove the entities",
+              "ignore": "Ignore"
+            }
+          }
+        },
+        "abort": {
+          "issue_ignored": "Issue ignored."
+        }
+      }
     }
   },
   "entity": {
