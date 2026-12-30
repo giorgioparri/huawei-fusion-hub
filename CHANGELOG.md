@@ -21,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - An entity of one FusionSolarPlus device can no longer be used for a sensor of another device, such as an EMMA or SmartGuard value shown as an inverter reading.
+- The log no longer fills with "Unexpected error updating listener" when a source with many entities is not available at startup, as happens with FusionSolarPlus v3 until its migration is completed. The hub now refreshes its sensors once when many source entities change together, which also makes it lighter in normal use.
 
 Thanks to @Finkregh for this work (#29), and for testing it on a live EMMA installation.
 
