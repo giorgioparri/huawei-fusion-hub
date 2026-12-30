@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import re
 from dataclasses import dataclass
@@ -281,6 +282,7 @@ class HubCoordinator(DataUpdateCoordinator[dict[str, ResolvedValue]]):
         self._unsub = None
         self._unsub_registry = None
         self._rediscover_cancel = None
+        self._refresh_handle: asyncio.Handle | None = None
         self._store = Store(
             hass, STORAGE_VERSION, STORAGE_KEY.format(entry_id=entry.entry_id)
         )
@@ -525,6 +527,9 @@ class HubCoordinator(DataUpdateCoordinator[dict[str, ResolvedValue]]):
         await self._maybe_notify_initial_summary()
 
     async def async_stop(self) -> None:
+        if self._refresh_handle:
+            self._refresh_handle.cancel()
+            self._refresh_handle = None
         if self._unsub:
             self._unsub()
             self._unsub = None
@@ -867,6 +872,19 @@ class HubCoordinator(DataUpdateCoordinator[dict[str, ResolvedValue]]):
 
     @callback
     def _handle_state_change(self, event: Event) -> None:
+        """Refresh once per burst of source updates.
+
+        Every refresh writes all the hub entities, and the sources update theirs
+        in bursts: refreshing at each change multiplies the two. At startup with
+        a source down that exceeds the limit Home Assistant puts on the events a
+        single one can trigger, and the hub updates past it are refused.
+        """
+        if self._refresh_handle is None:
+            self._refresh_handle = self.hass.loop.call_soon(self._run_refresh)
+
+    @callback
+    def _run_refresh(self) -> None:
+        self._refresh_handle = None
         self._refresh_data()
 
     @callback
