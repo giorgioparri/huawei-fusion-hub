@@ -21,6 +21,7 @@ def _coordinator(loop):
     coordinator = object.__new__(HubCoordinator)
     coordinator.hass = SimpleNamespace(loop=loop)
     coordinator._refresh_handle = None
+    coordinator._startup_check_cancel = None
     coordinator._unsub = None
     coordinator._unsub_registry = None
     coordinator._rediscover_cancel = None

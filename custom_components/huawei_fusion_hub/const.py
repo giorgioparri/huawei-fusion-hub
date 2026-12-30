@@ -42,6 +42,10 @@ DEFAULT_BATTERY_CAPACITY = 0.0  # 0 = read from the inverter
 # entities in unavailable/unknown exceeds this threshold.
 SOURCE_OFFLINE_THRESHOLD = 0.8
 
+# Seconds a source has to come up after the hub starts, before it is
+# reported as offline. Sources start later than the hub, some by minutes.
+SOURCE_STARTUP_GRACE = 600
+
 # Entity domains a control proxy can mirror. Used both when indexing the
 # registry during discovery and when deciding whether a registry event is
 # worth a rediscovery.

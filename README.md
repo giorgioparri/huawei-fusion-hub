@@ -265,6 +265,8 @@ automation:
 
 A source is marked offline when more than 80% of its mapped entities are `unavailable` or `unknown`. This threshold avoids false positives when only a single entity is temporarily missing.
 
+After a restart, sources get 10 minutes to come up before the hub says anything. One that is still missing by then triggers the usual offline notification and event, even if it was already reported before the restart, since Home Assistant drops its persistent notifications when it restarts. The `binary_sensor` of each source shows its actual state from the start.
+
 ---
 
 ## Disabled source entities
