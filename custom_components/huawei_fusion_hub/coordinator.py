@@ -55,6 +55,7 @@ from .const import (
     SOURCE_FUSION_SOLAR_PLUS,
     SOURCE_NAMES,
     SOURCE_OFFLINE_THRESHOLD,
+    SOURCE_STARTUP_GRACE,
     STORAGE_KEY,
     STORAGE_VERSION,
 )
@@ -279,6 +280,10 @@ class HubCoordinator(DataUpdateCoordinator[dict[str, ResolvedValue]]):
         # online alerts fire only for these, so HA restarts (where sources
         # start unavailable and come up later) stay silent
         self._alerted_offline: set[str] = set()
+        # sources seen available at least once this runtime; the others are
+        # reported when the startup grace period ends
+        self._seen_available: set[str] = set()
+        self._startup_check_cancel = None
         self._unsub = None
         self._unsub_registry = None
         self._rediscover_cancel = None
@@ -521,12 +526,19 @@ class HubCoordinator(DataUpdateCoordinator[dict[str, ResolvedValue]]):
             er.EVENT_ENTITY_REGISTRY_UPDATED, self._handle_registry_event
         )
 
+        self._startup_check_cancel = async_call_later(
+            self.hass, SOURCE_STARTUP_GRACE, self._alert_missing_since_startup
+        )
+
         # before the summary: on a fresh install the config flow has just
         # introduced the estimates, so only an upgrade deserves a notice
         await self._maybe_notify_derived()
         await self._maybe_notify_initial_summary()
 
     async def async_stop(self) -> None:
+        if self._startup_check_cancel:
+            self._startup_check_cancel()
+            self._startup_check_cancel = None
         if self._refresh_handle:
             self._refresh_handle.cancel()
             self._refresh_handle = None
@@ -991,6 +1003,8 @@ class HubCoordinator(DataUpdateCoordinator[dict[str, ResolvedValue]]):
             available = (unavailable / len(entity_ids)) < SOURCE_OFFLINE_THRESHOLD
             previous = self.source_available.get(source)
             self.source_available[source] = available
+            if available:
+                self._seen_available.add(source)
 
             if previous is True and not available:
                 self._alerted_offline.add(source)
@@ -1006,6 +1020,22 @@ class HubCoordinator(DataUpdateCoordinator[dict[str, ResolvedValue]]):
                 self._alerted_offline.discard(source)
                 self._persist_alerted_offline()
                 self._fire_alert(source, offline=False)
+
+    @callback
+    def _alert_missing_since_startup(self, _now=None) -> None:
+        """Alert for the sources that never came up since the hub started.
+
+        They make no transition from available to unavailable, so nothing else
+        reports them. One already alerted before a restart is alerted again:
+        Home Assistant drops its persistent notifications when it restarts.
+        """
+        self._startup_check_cancel = None
+        for source, available in self.source_available.items():
+            if available or source in self._seen_available:
+                continue
+            self._alerted_offline.add(source)
+            self._persist_alerted_offline()
+            self._fire_alert(source, offline=True)
 
     def _persist_alerted_offline(self) -> None:
         self._store_data["alerted_offline"] = sorted(self._alerted_offline)
