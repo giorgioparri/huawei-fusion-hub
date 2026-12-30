@@ -6,15 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-30
+
 ### Added
 
-- Support for FusionSolarPlus v3. Device roles are inferred from the generated entity-key signatures (no plant names, serial numbers or hardware models), and both the v2 numeric signal ids and the v3 semantic keys are mapped with role-scoped matching so EMMA, Power Sensor, backup-box and inverter entities can never satisfy each other's fallback.
-- A repair issue lists Hub entities that no configured source can feed anymore (for example fields FusionSolarPlus v3 no longer publishes) and offers to remove those stale registry entries or ignore the issue, without deleting anything automatically.
+- **Support for FusionSolarPlus v3**, which changed the device models and the unique IDs the hub used to recognise its entities. FusionSolarPlus v2 keeps working as before, so there is no need to migrate right away: update the hub first, then FusionSolarPlus when you are ready. See [FusionSolarPlus v3](https://github.com/giorgioparri/huawei-fusion-hub#fusionsolarplus-v3).
+- With FusionSolarPlus v3, `inverter_efficiency`, `battery_total_charge`, `battery_total_discharge` and the current of each battery pack can now use it as a source too, when it publishes them.
+- A new repair lists the hub entities that no source can provide any more, for example the serial numbers and firmware versions of the battery modules, which FusionSolarPlus v3 no longer publishes. You can remove them or ignore the repair; nothing is deleted automatically.
+
+### Changed
+
+- With FusionSolarPlus v3, `flow_battery_power` is negative while charging and positive while discharging, the Home Assistant convention. The hub passes the value through unchanged: check the templates, automations and dashboards that rely on the old sign. `battery_power` is not affected.
 
 ### Fixed
 
-- Restored FusionSolarPlus v3 coverage for battery system and module/pack sensors, EMMA configuration and realtime meter sensors, plant income/self-consumption sensors, inverter semantic keys and device-less migrated entities. Wrong FSP fallback matches that could read EMMA or SmartGuard values for inverter sensors are gone.
-- Documented that FusionSolarPlus v3's `flow_battery_power` follows the Home Assistant sign convention (charging negative) and is passed through unchanged.
+- An entity of one FusionSolarPlus device can no longer be used for a sensor of another device, such as an EMMA or SmartGuard value shown as an inverter reading.
+- The log no longer fills with "Unexpected error updating listener" when a source with many entities is not available at startup, as happens with FusionSolarPlus v3 until its migration is completed. The hub now refreshes its sensors once when many source entities change together, which also makes it lighter in normal use.
+
+Thanks to @Finkregh for this work (#29), and for testing it on a live EMMA installation.
 
 ## [0.11.2] - 2026-11-28
 
@@ -295,7 +304,8 @@ Home Assistant 2026.8 promoted entity ID renaming to a first-class action in the
 - Options flow to change priority and alert behavior without restart.
 - English and Italian translations.
 
-[Unreleased]: https://github.com/giorgioparri/huawei-fusion-hub/compare/v0.11.2...HEAD
+[Unreleased]: https://github.com/giorgioparri/huawei-fusion-hub/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/giorgioparri/huawei-fusion-hub/compare/v0.11.2...v0.12.0
 [0.11.2]: https://github.com/giorgioparri/huawei-fusion-hub/compare/v0.11.1...v0.11.2
 [0.11.1]: https://github.com/giorgioparri/huawei-fusion-hub/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/giorgioparri/huawei-fusion-hub/compare/v0.10.0...v0.11.0
